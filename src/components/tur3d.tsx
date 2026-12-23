@@ -74,7 +74,80 @@ function Bangunan({ a }: { a: Area }) {
   );
 }
 
-function Adegan({ progress, pilih }: { progress: { current: number }; pilih: Area | null }) {
+type Vek = [number, number, number];
+
+function Kotak({ p, u, c }: { p: Vek; u: Vek; c: string }) {
+  return (
+    <mesh position={p}>
+      <boxGeometry args={u} />
+      <meshStandardMaterial color={c} />
+    </mesh>
+  );
+}
+
+// ruang dalam: tanpa atap dan dinding depan
+function Interior({ a }: { a: Area }) {
+  const { w, d, h } = a;
+  const baris = [-0.32, -0.08, 0.16].map((f) => f * d);
+  return (
+    <group position={[a.x, 0, a.z]}>
+      <Kotak p={[0, 0.05, 0]} u={[w, 0.06, d]} c="#b98756" />
+      <Kotak p={[0, h / 2, -d / 2]} u={[w, h, 0.08]} c={a.warna} />
+      <Kotak p={[-w / 2, h / 2, 0]} u={[0.08, h, d]} c={a.warna} />
+      <Kotak p={[w / 2, h / 2, 0]} u={[0.08, h, d]} c={a.warna} />
+
+      {a.id === "masjid" && (
+        <>
+          {[-0.9, -0.3, 0.3, 0.9].map((z) => (
+            <Kotak key={z} p={[0, 0.09, z]} u={[w - 0.3, 0.02, 0.42]} c="#1f6b4a" />
+          ))}
+          <Kotak p={[0, 0.65, -d / 2 + 0.07]} u={[0.9, 1.3, 0.04]} c="#5a3b28" />
+          <mesh position={[0, 1.3, -d / 2 + 0.09]}>
+            <circleGeometry args={[0.45, 24, 0, Math.PI]} />
+            <meshStandardMaterial color="#5a3b28" />
+          </mesh>
+          <Kotak p={[1.1, 0.25, -d / 2 + 0.35]} u={[0.45, 0.4, 0.4]} c="#c9a227" />
+        </>
+      )}
+
+      {a.id === "asrama" &&
+        baris.map((z) =>
+          [-1, 1].map((sisi) => (
+            <group key={`${z}${sisi}`} position={[sisi * (w / 2 - 0.4), 0, z]}>
+              <Kotak p={[0, 0.22, 0]} u={[0.6, 0.2, 0.95]} c="#2f6b8a" />
+              <Kotak p={[0, 0.37, -0.32]} u={[0.45, 0.1, 0.22]} c="#ffffff" />
+            </group>
+          )),
+        )}
+      {a.id === "asrama" && <Kotak p={[0, 0.55, -d / 2 + 0.25]} u={[1.2, 1, 0.35]} c="#6b4530" />}
+
+      {a.id === "kelas" && (
+        <>
+          <Kotak p={[0, 0.95, -d / 2 + 0.07]} u={[1.6, 0.7, 0.04]} c="#f6f6f0" />
+          {baris.map((z) =>
+            [-0.55, 0.55].map((x) => (
+              <group key={`${z}${x}`} position={[x, 0, z + 0.3]}>
+                <Kotak p={[0, 0.42, 0]} u={[0.7, 0.06, 0.4]} c="#d9a86c" />
+                <Kotak p={[0, 0.21, 0]} u={[0.08, 0.4, 0.08]} c="#333333" />
+                <Kotak p={[0, 0.25, 0.4]} u={[0.35, 0.06, 0.3]} c="#c9542f" />
+              </group>
+            )),
+          )}
+        </>
+      )}
+    </group>
+  );
+}
+
+function Adegan({
+  progress,
+  pilih,
+  dalam,
+}: {
+  progress: { current: number };
+  pilih: Area | null;
+  dalam: boolean;
+}) {
   const bangunan = useRef<THREE.Group>(null);
   const naik = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
   const s = useRef({ pos: v(0, 0, 0), aim: v(0, 0, 0), lihat: v(0, 0, 0) });
@@ -84,7 +157,11 @@ function Adegan({ progress, pilih }: { progress: { current: number }; pilih: Are
     bangunan.current?.scale.setY(Math.max(naik.current, 0.01));
 
     const { pos, aim, lihat } = s.current;
-    if (pilih) {
+    if (pilih && dalam) {
+      // tetap di dalam dinding
+      pos.set(pilih.x, pilih.h * 0.95, pilih.z + pilih.d / 2 - 0.15);
+      aim.set(pilih.x, 0.2, pilih.z - pilih.d / 6);
+    } else if (pilih) {
       pos.set(pilih.x + 3, 5, pilih.z + 7);
       aim.set(pilih.x, 0.8, pilih.z);
     } else {
@@ -114,9 +191,13 @@ function Adegan({ progress, pilih }: { progress: { current: number }; pilih: Are
         </mesh>
       ))}
       <group ref={bangunan}>
-        {AREA.map((a) => (
-          <Bangunan key={a.id} a={a} />
-        ))}
+        {AREA.map((a) =>
+          dalam && pilih?.id === a.id ? (
+            <Interior key={a.id} a={a} />
+          ) : (
+            <Bangunan key={a.id} a={a} />
+          ),
+        )}
         {POHON.map(([x, z]) => (
           <group key={`${x},${z}`} position={[x, 0, z]}>
             <mesh position-y={0.35}>
@@ -138,6 +219,7 @@ export default function Tur3D() {
   const wadah = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const [pilih, setPilih] = useState<Area | null>(null);
+  const [dalam, setDalam] = useState(false);
 
   useEffect(() => {
     const hitung = () => {
@@ -149,6 +231,7 @@ export default function Tur3D() {
     const saatScroll = () => {
       hitung();
       setPilih(null);
+      setDalam(false);
     };
     hitung();
     window.addEventListener("scroll", saatScroll, { passive: true });
@@ -159,7 +242,7 @@ export default function Tur3D() {
     <div ref={wadah} className="h-[400vh] bg-[#043927]">
       <div className="sticky top-0 h-screen">
         <Canvas camera={{ position: [0, 18, 10], fov: 55 }} dpr={[1, 2]}>
-          <Adegan progress={progress} pilih={pilih} />
+          <Adegan progress={progress} pilih={pilih} dalam={dalam} />
         </Canvas>
         <div className="absolute bottom-24 left-4 right-4 max-w-md rounded-2xl bg-[#043927]/90 p-4 text-white">
           <div className="flex flex-wrap gap-2">
@@ -168,13 +251,25 @@ export default function Tur3D() {
                 key={a.id}
                 type="button"
                 aria-pressed={pilih?.id === a.id}
-                onClick={() => setPilih(a)}
+                onClick={() => {
+                  setPilih(a);
+                  setDalam(false);
+                }}
                 className="rounded-full border border-[#c9a227] px-4 py-1.5 text-sm aria-pressed:bg-[#c9a227] aria-pressed:text-[#043927]"
               >
                 {a.nama}
               </button>
             ))}
           </div>
+          {pilih && (
+            <button
+              type="button"
+              onClick={() => setDalam(!dalam)}
+              className="mt-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-[#043927]"
+            >
+              {dalam ? "Keluar" : "Masuk"}
+            </button>
+          )}
           <p className="mt-2 text-sm">
             {pilih ? pilih.ket : "Scroll untuk berkeliling, atau pilih area."}
           </p>
