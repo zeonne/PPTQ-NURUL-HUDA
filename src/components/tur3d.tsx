@@ -15,6 +15,65 @@ const JALUR = [
   [v(0, 3, 4), v(0, 1, -4)],
 ] as const;
 
+const POHON = [
+  [-7, 5],
+  [7, 5],
+  [-7, -4],
+  [7, -4],
+  [-2.5, 4],
+  [2.5, 4],
+] as const;
+
+function Bangunan({ a }: { a: Area }) {
+  const depan = a.d / 2 + 0.01;
+  return (
+    <group position={[a.x, 0, a.z]}>
+      <mesh position-y={a.h / 2}>
+        <boxGeometry args={[a.w, a.h, a.d]} />
+        <meshStandardMaterial color={a.warna} />
+      </mesh>
+      <mesh position={[0, 0.45, depan]}>
+        <planeGeometry args={[0.55, 0.9]} />
+        <meshStandardMaterial color="#5a3b28" />
+      </mesh>
+      {[-0.3, 0.3].map((f) => (
+        <mesh key={f} position={[f * a.w, a.h * 0.6, depan]}>
+          <planeGeometry args={[0.4, 0.5]} />
+          <meshStandardMaterial color="#1f4a5c" />
+        </mesh>
+      ))}
+      {a.id === "masjid" ? (
+        <>
+          <mesh position-y={a.h}>
+            <sphereGeometry args={[1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color="#1f8a5b" />
+          </mesh>
+          <mesh position-y={a.h + 1.3}>
+            <coneGeometry args={[0.08, 0.5, 12]} />
+            <meshStandardMaterial color="#c9a227" />
+          </mesh>
+          <mesh position={[a.w / 2 + 0.35, 1.8, 0]}>
+            <cylinderGeometry args={[0.2, 0.25, 3.6, 16]} />
+            <meshStandardMaterial color="#e8e2d4" />
+          </mesh>
+          <mesh position={[a.w / 2 + 0.35, 3.95, 0]}>
+            <coneGeometry args={[0.32, 0.7, 16]} />
+            <meshStandardMaterial color="#1f8a5b" />
+          </mesh>
+        </>
+      ) : (
+        // limas: diputar 45 derajat, lalu diregangkan sesuai ukuran bangunan
+        <group position-y={a.h + 0.4} scale={[(a.w + 0.3) / 1.414, 1, (a.d + 0.3) / 1.414]}>
+          <mesh rotation-y={Math.PI / 4}>
+            <coneGeometry args={[1, 0.8, 4]} />
+            <meshStandardMaterial color="#a4472f" flatShading />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
 function Adegan({ progress, pilih }: { progress: { current: number }; pilih: Area | null }) {
   const bangunan = useRef<THREE.Group>(null);
   const naik = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
@@ -56,10 +115,19 @@ function Adegan({ progress, pilih }: { progress: { current: number }; pilih: Are
       ))}
       <group ref={bangunan}>
         {AREA.map((a) => (
-          <mesh key={a.id} position={[a.x, a.h / 2, a.z]}>
-            <boxGeometry args={[a.w, a.h, a.d]} />
-            <meshStandardMaterial color={a.warna} />
-          </mesh>
+          <Bangunan key={a.id} a={a} />
+        ))}
+        {POHON.map(([x, z]) => (
+          <group key={`${x},${z}`} position={[x, 0, z]}>
+            <mesh position-y={0.35}>
+              <cylinderGeometry args={[0.1, 0.14, 0.7, 8]} />
+              <meshStandardMaterial color="#5a3b28" />
+            </mesh>
+            <mesh position-y={1.05}>
+              <icosahedronGeometry args={[0.55, 1]} />
+              <meshStandardMaterial color="#5fa35a" flatShading />
+            </mesh>
+          </group>
         ))}
       </group>
     </>
