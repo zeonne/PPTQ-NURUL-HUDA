@@ -588,6 +588,13 @@ export const partners = [
 ];
 
 export const gallery: GalleryItem[] = [
+  {
+    title: "Profil Pesantren Nurul Huda",
+    category: "Kegiatan",
+    image: campusImg,
+    type: "photo",
+    // videoUrl: "https://www.youtube.com/embed/ScMzIvxBSi4",
+  },
   { title: "Juara Lomba internal MHQ", category: "Prestasi", image: mhqImg, type: "photo" },
   { title: "Kegiatan Kemah Santri", category: "Kegiatan", image: kemahImg, type: "photo" },
   { title: "Kegiatan Futsal Santri", category: "Kegiatan", image: futsalImg, type: "photo" },
@@ -608,13 +615,6 @@ export const gallery: GalleryItem[] = [
   { title: "Laboratorium Komputer", category: "Fasilitas", image: computerLabImg, type: "photo" },
   { title: "Gerakan Santri Menanam", category: "Kegiatan", image: news3, type: "photo" },
   { title: "Rihlah", category: "Kegiatan", image: rihlahImg, type: "photo" },
-  {
-    title: "Profil Pesantren Nurul Huda",
-    category: "Kegiatan",
-    image: campusImg,
-    type: "photo",
-    // videoUrl: "https://www.youtube.com/embed/ScMzIvxBSi4",
-  },
   {
     title: "Suasana Belajar Santri",
     category: "Kegiatan",
