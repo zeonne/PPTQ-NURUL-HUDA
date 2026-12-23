@@ -588,9 +588,9 @@ export const partners = [
 ];
 
 export const gallery: GalleryItem[] = [
-  { title: "MHQ Santri", category: "Kegiatan", image: mhqImg, type: "photo" },
-  { title: "Kemah Santri", category: "Kegiatan", image: kemahImg, type: "photo" },
-  { title: "Futsal Santri", category: "Kegiatan", image: futsalImg, type: "photo" },
+  { title: "Juara Lomba internal MHQ", category: "Prestasi", image: mhqImg, type: "photo" },
+  { title: "Kegiatan Kemah Santri", category: "Kegiatan", image: kemahImg, type: "photo" },
+  { title: "Kegiatan Futsal Santri", category: "Kegiatan", image: futsalImg, type: "photo" },
   { title: "Halaqah Tahfizh", category: "Kegiatan", image: tahfidzImg, type: "photo" },
   { title: "Masjid Pesantren", category: "Fasilitas", image: mosqueImg, type: "photo" },
   {
