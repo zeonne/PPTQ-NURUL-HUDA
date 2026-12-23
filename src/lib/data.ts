@@ -24,6 +24,9 @@ import rihlahImg from "@/assets/rihlah.jpg";
 import penerimaanImg from "@/assets/penerimaan.jpg";
 import halaqohluarImg from "@/assets/halaqoh-luar.jpg";
 import prestasiImg from "@/assets/prestasi.jpg";
+import kemahImg from "@/assets/kemah.jpg";
+import mhqImg from "@/assets/mhq.jpg";
+import futsalImg from "@/assets/futsal.jpg";
 
 import type {
   EventItem,
@@ -585,7 +588,9 @@ export const partners = [
 ];
 
 export const gallery: GalleryItem[] = [
-  // { title: "Kemah Santri", category: "Kegiatan", image: tahfidzImg, type: "photo" },
+  { title: "MHQ Santri", category: "Kegiatan", image: mhqImg, type: "photo" },
+  { title: "Kemah Santri", category: "Kegiatan", image: kemahImg, type: "photo" },
+  { title: "Futsal Santri", category: "Kegiatan", image: futsalImg, type: "photo" },
   { title: "Halaqah Tahfizh", category: "Kegiatan", image: tahfidzImg, type: "photo" },
   { title: "Masjid Pesantren", category: "Fasilitas", image: mosqueImg, type: "photo" },
   {
