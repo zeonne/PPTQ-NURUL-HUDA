@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
+import { MasjidDalam, MasjidLuar } from "@/components/masjid";
 import { AREA, type Area } from "@/lib/area";
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -191,13 +192,13 @@ function Adegan({
         </mesh>
       ))}
       <group ref={bangunan}>
-        {AREA.map((a) =>
-          dalam && pilih?.id === a.id ? (
-            <Interior key={a.id} a={a} />
-          ) : (
-            <Bangunan key={a.id} a={a} />
-          ),
-        )}
+        {AREA.map((a) => {
+          const masuk = dalam && pilih?.id === a.id;
+          if (a.id === "masjid") {
+            return masuk ? <MasjidDalam key={a.id} a={a} /> : <MasjidLuar key={a.id} a={a} />;
+          }
+          return masuk ? <Interior key={a.id} a={a} /> : <Bangunan key={a.id} a={a} />;
+        })}
         {POHON.map(([x, z]) => (
           <group key={`${x},${z}`} position={[x, 0, z]}>
             <mesh position-y={0.35}>
