@@ -84,7 +84,11 @@ export const navItems: NavItem[] = [
     children: [
       { label: "Tentang Kami", to: "/about", description: "Sejarah, visi, misi, dan nilai" },
       { label: "Fasilitas", to: "/facilities", description: "Sarana belajar dan asrama" },
-      { label: "Tur Pondok", to: "/tur" },
+      {
+        label: "Tur Pondok",
+        to: "/tur",
+        description: "Menjelajah lingkungan pesantren",
+      },
     ],
   },
   { label: "Program", to: "/programs" },
