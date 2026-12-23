@@ -1,103 +1,128 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { MasjidDalam, MasjidLuar } from "@/components/masjid";
 import { AREA, type Area } from "@/lib/area";
 
-type V3 = [number, number, number];
-const vec = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-// A slower, wider establishing move keeps the full mosque readable before the closer views.
-const CAMERA_PATH = [
-  [vec(0, 23, 29), vec(0, 2.2, 1)],
-  [vec(0, 11, 20), vec(0, 2.2, 0)],
-  [vec(14, 8.5, 10), vec(0, 2.4, 0)],
-  [vec(-14, 8, 10), vec(0, 2.2, 0)],
-  [vec(0, 6.2, 13), vec(0, 2.1, -1.5)],
+const POHON = [
+  [-7, 5],
+  [7, 5],
+  [-7, -4],
+  [7, -4],
+  [-2.5, 4],
+  [2.5, 4],
 ] as const;
 
-const PALMS: V3[] = [
-  [-12, 0, 7],
-  [12, 0, 7],
-  [-12, 0, -7],
-  [12, 0, -7],
-  [-9, 0, 12],
-  [9, 0, 12],
-  [-9, 0, -12],
-  [9, 0, -12],
-];
-
-function Solid({
-  p,
-  size,
-  color,
-  roughness = 0.82,
-}: {
-  p: V3;
-  size: V3;
-  color: string;
-  roughness?: number;
-}) {
-  return (
-    <mesh position={p} castShadow receiveShadow>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} roughness={roughness} />
-    </mesh>
-  );
-}
-
-function GenericBuilding({ a }: { a: Area }) {
-  const front = a.d / 2 + 0.03;
+function Bangunan({ a }: { a: Area }) {
+  const depan = a.d / 2 + 0.01;
   return (
     <group position={[a.x, 0, a.z]}>
-      <Solid p={[0, 0.18, 0]} size={[a.w + 0.28, 0.36, a.d + 0.28]} color="#b9a98e" />
-      <Solid p={[0, a.h / 2 + 0.36, 0]} size={[a.w, a.h, a.d]} color={a.warna} />
-      <Solid p={[0, a.h + 0.42, 0]} size={[a.w + 0.2, 0.12, a.d + 0.2]} color="#e5dac7" />
-      <Solid p={[0, 0.6, front]} size={[0.72, 1.2, 0.045]} color="#4e3c2b" />
-      {[-0.32, 0.32].map((f) => (
-        <group key={f} position={[f * a.w, a.h * 0.62, front + 0.025]}>
-          <Solid p={[0, 0, 0]} size={[0.58, 0.72, 0.035]} color="#6d9398" roughness={0.3} />
-          <Solid p={[0, 0, 0.025]} size={[0.045, 0.78, 0.025]} color="#d5c9b7" />
-          <Solid p={[0, 0, 0.025]} size={[0.62, 0.045, 0.025]} color="#d5c9b7" />
-        </group>
-      ))}
-      <group position-y={a.h + 0.7} scale={[(a.w + 0.3) / 1.414, 1, (a.d + 0.3) / 1.414]}>
-        <mesh rotation-y={Math.PI / 4} castShadow>
-          <coneGeometry args={[1, 0.72, 4]} />
-          <meshStandardMaterial color="#a64f37" roughness={0.82} />
+      <mesh position-y={a.h / 2}>
+        <boxGeometry args={[a.w, a.h, a.d]} />
+        <meshStandardMaterial color={a.warna} />
+      </mesh>
+      <mesh position={[0, 0.45, depan]}>
+        <planeGeometry args={[0.55, 0.9]} />
+        <meshStandardMaterial color="#5a3b28" />
+      </mesh>
+      {[-0.3, 0.3].map((f) => (
+        <mesh key={f} position={[f * a.w, a.h * 0.6, depan]}>
+          <planeGeometry args={[0.4, 0.5]} />
+          <meshStandardMaterial color="#1f4a5c" />
         </mesh>
-      </group>
+      ))}
+      {a.id === "masjid" ? (
+        <>
+          <mesh position-y={a.h}>
+            <sphereGeometry args={[1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color="#1f8a5b" />
+          </mesh>
+          <mesh position-y={a.h + 1.3}>
+            <coneGeometry args={[0.08, 0.5, 12]} />
+            <meshStandardMaterial color="#c9a227" />
+          </mesh>
+          <mesh position={[a.w / 2 + 0.35, 1.8, 0]}>
+            <cylinderGeometry args={[0.2, 0.25, 3.6, 16]} />
+            <meshStandardMaterial color="#e8e2d4" />
+          </mesh>
+          <mesh position={[a.w / 2 + 0.35, 3.95, 0]}>
+            <coneGeometry args={[0.32, 0.7, 16]} />
+            <meshStandardMaterial color="#1f8a5b" />
+          </mesh>
+        </>
+      ) : (
+        // limas: diputar 45 derajat, lalu diregangkan sesuai ukuran bangunan
+        <group position-y={a.h + 0.4} scale={[(a.w + 0.3) / 1.414, 1, (a.d + 0.3) / 1.414]}>
+          <mesh rotation-y={Math.PI / 4}>
+            <coneGeometry args={[1, 0.8, 4]} />
+            <meshStandardMaterial color="#a4472f" flatShading />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }
 
-function GenericInterior({ a }: { a: Area }) {
+type Vek = [number, number, number];
+
+function Kotak({ p, u, c }: { p: Vek; u: Vek; c: string }) {
+  return (
+    <mesh position={p}>
+      <boxGeometry args={u} />
+      <meshStandardMaterial color={c} />
+    </mesh>
+  );
+}
+
+// ruang dalam: tanpa atap dan dinding depan
+function Interior({ a }: { a: Area }) {
   const { w, d, h } = a;
-  const rows = [-0.32, -0.08, 0.16].map((f) => f * d);
+  const baris = [-0.32, -0.08, 0.16].map((f) => f * d);
   return (
     <group position={[a.x, 0, a.z]}>
-      <Solid p={[0, 0.05, 0]} size={[w, 0.1, d]} color="#dfd1b7" />
-      <Solid p={[0, h / 2, -d / 2]} size={[w, h, 0.1]} color={a.warna} />
-      <Solid p={[-w / 2, h / 2, 0]} size={[0.1, h, d]} color={a.warna} />
-      <Solid p={[w / 2, h / 2, 0]} size={[0.1, h, d]} color={a.warna} />
+      <Kotak p={[0, 0.05, 0]} u={[w, 0.06, d]} c="#b98756" />
+      <Kotak p={[0, h / 2, -d / 2]} u={[w, h, 0.08]} c={a.warna} />
+      <Kotak p={[-w / 2, h / 2, 0]} u={[0.08, h, d]} c={a.warna} />
+      <Kotak p={[w / 2, h / 2, 0]} u={[0.08, h, d]} c={a.warna} />
+
+      {a.id === "masjid" && (
+        <>
+          {[-0.9, -0.3, 0.3, 0.9].map((z) => (
+            <Kotak key={z} p={[0, 0.09, z]} u={[w - 0.3, 0.02, 0.42]} c="#1f6b4a" />
+          ))}
+          <Kotak p={[0, 0.65, -d / 2 + 0.07]} u={[0.9, 1.3, 0.04]} c="#5a3b28" />
+          <mesh position={[0, 1.3, -d / 2 + 0.09]}>
+            <circleGeometry args={[0.45, 24, 0, Math.PI]} />
+            <meshStandardMaterial color="#5a3b28" />
+          </mesh>
+          <Kotak p={[1.1, 0.25, -d / 2 + 0.35]} u={[0.45, 0.4, 0.4]} c="#c9a227" />
+        </>
+      )}
+
       {a.id === "asrama" &&
-        rows.map((z) =>
-          [-1, 1].map((side) => (
-            <group key={`${z}${side}`} position={[side * (w / 2 - 0.4), 0, z]}>
-              <Solid p={[0, 0.22, 0]} size={[0.6, 0.2, 0.95]} color="#426f81" />
-              <Solid p={[0, 0.37, -0.32]} size={[0.45, 0.1, 0.22]} color="#f5f0e7" />
+        baris.map((z) =>
+          [-1, 1].map((sisi) => (
+            <group key={`${z}${sisi}`} position={[sisi * (w / 2 - 0.4), 0, z]}>
+              <Kotak p={[0, 0.22, 0]} u={[0.6, 0.2, 0.95]} c="#2f6b8a" />
+              <Kotak p={[0, 0.37, -0.32]} u={[0.45, 0.1, 0.22]} c="#ffffff" />
             </group>
           )),
         )}
+      {a.id === "asrama" && <Kotak p={[0, 0.55, -d / 2 + 0.25]} u={[1.2, 1, 0.35]} c="#6b4530" />}
+
       {a.id === "kelas" && (
         <>
-          <Solid p={[0, 0.95, -d / 2 + 0.07]} size={[1.6, 0.7, 0.05]} color="#f4f3e9" />
-          {rows.map((z) =>
+          <Kotak p={[0, 0.95, -d / 2 + 0.07]} u={[1.6, 0.7, 0.04]} c="#f6f6f0" />
+          {baris.map((z) =>
             [-0.55, 0.55].map((x) => (
               <group key={`${z}${x}`} position={[x, 0, z + 0.3]}>
-                <Solid p={[0, 0.42, 0]} size={[0.7, 0.06, 0.4]} color="#cda36f" />
-                <Solid p={[0, 0.21, 0]} size={[0.08, 0.4, 0.08]} color="#554b3d" />
+                <Kotak p={[0, 0.42, 0]} u={[0.7, 0.06, 0.4]} c="#d9a86c" />
+                <Kotak p={[0, 0.21, 0]} u={[0.08, 0.4, 0.08]} c="#333333" />
+                <Kotak p={[0, 0.25, 0.4]} u={[0.35, 0.06, 0.3]} c="#c9542f" />
               </group>
             )),
           )}
@@ -107,193 +132,278 @@ function GenericInterior({ a }: { a: Area }) {
   );
 }
 
-function PalmFrond({ angle, length }: { angle: number; length: number }) {
-  const geometry = useMemo(() => {
-    const points = [
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(Math.sin(angle) * length * 0.35, -0.08, Math.cos(angle) * length * 0.35),
-      new THREE.Vector3(Math.sin(angle) * length * 0.72, -0.32, Math.cos(angle) * length * 0.72),
-      new THREE.Vector3(Math.sin(angle) * length, -0.62, Math.cos(angle) * length),
-    ];
-    const curve = new THREE.CatmullRomCurve3(points);
-    return new THREE.TubeGeometry(curve, 10, 0.018, 5, false);
-  }, [angle, length]);
+const INTRO = 5.8;
+const BAB = [
+  {
+    id: "",
+    judul: "Selamat datang",
+    ket: "Scroll untuk berkeliling pondok.",
+    pos: v(0, 15, 14),
+    aim: v(0, 0, -1),
+    fov: 50,
+    langit: "#bfe0ea",
+    sinar: "#fff1d6",
+    kuat: 1.6,
+  },
+  {
+    id: "masjid",
+    judul: "Masjid",
+    ket: "Pusat ibadah dan halaqah.",
+    pos: v(3, 4, 6),
+    aim: v(0, 1.6, -4),
+    fov: 46,
+    langit: "#8ecbe8",
+    sinar: "#ffffff",
+    kuat: 1.9,
+  },
+  {
+    id: "asrama",
+    judul: "Asrama",
+    ket: "Tempat tinggal santri.",
+    pos: v(1, 5, 8),
+    aim: v(-5, 0.8, 1),
+    fov: 40,
+    langit: "#f2c98a",
+    sinar: "#ffc477",
+    kuat: 1.7,
+  },
+  {
+    id: "kelas",
+    judul: "Ruang kelas",
+    ket: "Belajar diniyah dan umum.",
+    pos: v(-1, 5, 8),
+    aim: v(5, 0.8, 1),
+    fov: 40,
+    langit: "#d97f5f",
+    sinar: "#ff9459",
+    kuat: 1.4,
+  },
+  {
+    id: "",
+    judul: "Sampai jumpa",
+    ket: "Silakan datang langsung ke pondok.",
+    pos: v(-9, 9, 15),
+    aim: v(0, 0.5, -1),
+    fov: 48,
+    langit: "#142447",
+    sinar: "#9db8ff",
+    kuat: 0.8,
+  },
+];
+const jalurPos = new THREE.CatmullRomCurve3(
+  BAB.map((b) => b.pos),
+  false,
+  "centripetal",
+);
+const jalurAim = new THREE.CatmullRomCurve3(
+  BAB.map((b) => b.aim),
+  false,
+  "centripetal",
+);
+const tahap = (t: number, a: number, b: number) => THREE.MathUtils.smoothstep(t, a, b);
 
+// lipatan origami: berengsel di sisi belakang bangunan
+function Lipat({
+  a,
+  urut,
+  waktu,
+  children,
+}: {
+  a: Area;
+  urut: number;
+  waktu: { current: number };
+  children: ReactNode;
+}) {
+  const engsel = useRef<THREE.Group>(null);
+  const z = a.z - a.d / 2;
+  useFrame(() => {
+    const g = engsel.current;
+    if (!g) return;
+    const k = tahap(waktu.current, 1.5 + urut * 0.35, 2.7 + urut * 0.35);
+    g.visible = k > 0;
+    g.rotation.x = (k - 1) * (Math.PI / 2);
+  });
   return (
-    <mesh geometry={geometry} castShadow>
-      <meshStandardMaterial color="#3f754a" roughness={0.9} />
-    </mesh>
-  );
-}
-
-function Palm({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position-y={1.45} castShadow>
-        <cylinderGeometry args={[0.12, 0.23, 2.9, 10]} />
-        <meshStandardMaterial color="#80634b" roughness={0.96} />
-      </mesh>
-      <group position-y={2.72}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <group key={i} rotation-y={(i / 10) * Math.PI * 2}>
-            <PalmFrond angle={0} length={1.45} />
-          </group>
-        ))}
+    <group position={[0, 0, z]}>
+      <group ref={engsel}>
+        <group position={[0, 0, -z]}>{children}</group>
       </group>
     </group>
   );
 }
 
-function StoneGround() {
-  return (
-    <group>
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[56, 56]} />
-        <meshStandardMaterial color="#d9d6ce" roughness={0.34} metalness={0.04} />
-      </mesh>
-      {Array.from({ length: 57 }, (_, i) => (
-        <mesh key={`tilex${i}`} position={[-28 + i, 0.012, 0]} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[0.012, 56]} />
-          <meshBasicMaterial color="#c4c0b7" />
-        </mesh>
-      ))}
-      {Array.from({ length: 57 }, (_, i) => (
-        <mesh key={`tilez${i}`} position={[0, 0.013, -28 + i]} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[56, 0.012]} />
-          <meshBasicMaterial color="#c4c0b7" />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function DistantCity() {
-  const buildings = [
-    [-22, 2.8, -18, 5, 5.6, 4],
-    [-16, 3.5, -20, 4.5, 7, 5],
-    [-9, 2.5, -22, 5, 5, 4],
-    [0, 3.2, -22, 6, 6.4, 5],
-    [8, 2.6, -21, 5, 5.2, 4],
-    [17, 3.5, -18, 6, 7, 5],
-    [23, 2.7, -14, 4.8, 5.4, 4],
-  ] as const;
-  return (
-    <group>
-      {buildings.map(([x, y, z, w, h, d], i) => (
-        <group key={i}>
-          <mesh position={[x, h / 2, z]} castShadow>
-            <boxGeometry args={[w, h, d]} />
-            <meshStandardMaterial color={i % 2 ? "#bba98f" : "#cabb9f"} roughness={0.9} />
-          </mesh>
-          {Array.from({ length: Math.max(2, Math.floor(w / 1.2)) }, (_, j) => (
-            <mesh
-              key={j}
-              position={[
-                x - w / 2 + (j + 0.5) * (w / Math.max(2, Math.floor(w / 1.2))),
-                1.5,
-                z + d / 2 + 0.012,
-              ]}
-            >
-              <planeGeometry args={[0.42, 0.55]} />
-              <meshStandardMaterial color="#827f78" roughness={0.4} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function Scene({
-  progress,
-  selected,
-  inside,
-}: {
+type Props = {
   progress: { current: number };
-  selected: Area | null;
-  inside: boolean;
-}) {
-  const buildingGroup = useRef<THREE.Group>(null);
-  const reveal = useRef(0);
-  const cameraState = useRef({
-    position: vec(0, 23, 29),
-    target: vec(0, 2, 0),
-    look: vec(0, 2, 0),
+  waktu: { current: number };
+  masuk: string | null;
+  orbit: boolean;
+};
+
+function Adegan({ progress, waktu, masuk, orbit }: Props) {
+  const { camera, gl, scene, size } = useThree();
+  const kota = useRef<THREE.Group>(null);
+  const kebun = useRef<THREE.Group>(null);
+  const matahari = useRef<THREE.DirectionalLight>(null);
+  const kontrol = useRef<OrbitControls | null>(null);
+  const lihat = useRef(v(0, 0, 0));
+  const tanah = useRef<{ m: THREE.MeshStandardMaterial; asli: THREE.Color }[] | null>(null);
+  const warna = useRef({
+    tanah: new THREE.Color("#c9b99a"),
+    langit: new THREE.Color(),
+    sinar: new THREE.Color(),
+    pos: v(0, 0, 0),
+    aim: v(0, 0, 0),
   });
 
-  useFrame(({ camera }, delta) => {
-    reveal.current = Math.min(reveal.current + delta / 2.8, 1);
-    const scale = THREE.MathUtils.smoothstep(reveal.current, 0, 1);
-    buildingGroup.current?.scale.set(
-      0.985 + scale * 0.015,
-      Math.max(scale, 0.01),
-      0.985 + scale * 0.015,
+  const garis = useMemo(() => {
+    const titik: THREE.Vector3[] = [];
+    AREA.forEach((a) => {
+      const s = [
+        v(-a.w / 2, 0, -a.d / 2),
+        v(a.w / 2, 0, -a.d / 2),
+        v(a.w / 2, 0, a.d / 2),
+        v(-a.w / 2, 0, a.d / 2),
+      ];
+      s.forEach((p, i) => {
+        for (let j = 0; j < 30; j++)
+          for (const u of [j / 30, (j + 1) / 30])
+            titik.push(
+              p
+                .clone()
+                .lerp(s[(i + 1) % 4]!, u)
+                .add(v(a.x, 0.08, a.z)),
+            );
+      });
+    });
+    return new THREE.BufferGeometry().setFromPoints(titik);
+  }, []);
+
+  useEffect(() => {
+    if (!orbit) return;
+    const c = new OrbitControls(camera, gl.domElement);
+    c.target.copy(lihat.current);
+    c.minDistance = 5;
+    c.maxDistance = 30;
+    c.maxPolarAngle = Math.PI / 2.15;
+    kontrol.current = c;
+    return () => {
+      c.dispose();
+      kontrol.current = null;
+    };
+  }, [orbit, camera, gl]);
+
+  useFrame((_, dt) => {
+    waktu.current = Math.min(waktu.current + Math.min(dt, 0.05), INTRO);
+    const t = waktu.current;
+    const w = warna.current;
+    garis.setDrawRange(0, Math.floor(tahap(t, 0, 1.5) * garis.attributes["position"]!.count));
+
+    // tanah liat dulu, lalu berubah ke warna asli
+    if (!tanah.current && kota.current) {
+      const daftar: { m: THREE.MeshStandardMaterial; asli: THREE.Color }[] = [];
+      kota.current.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m?.color) daftar.push({ m, asli: m.color.clone() });
+      });
+      tanah.current = daftar;
+    }
+    if (t < INTRO)
+      tanah.current?.forEach(({ m, asli }) => m.color.copy(w.tanah).lerp(asli, tahap(t, 3.2, 4.6)));
+    else tanah.current?.forEach(({ m, asli }) => m.color.copy(asli));
+
+    kebun.current?.children.forEach((pohon, i) =>
+      pohon.scale.setScalar(Math.max(tahap(t, 4.3 + i * 0.12, 5.1 + i * 0.12), 0.001)),
     );
 
-    const { position, target, look } = cameraState.current;
-    if (selected && inside) {
-      position.set(selected.x, Math.max(2.2, selected.h * 0.9), selected.z + selected.d / 2 - 0.1);
-      target.set(selected.x, 1.05, selected.z - selected.d / 3);
-    } else if (selected) {
-      position.set(
-        selected.x + 6.5,
-        Math.max(5.5, selected.h * 1.25),
-        selected.z + selected.d + 6.5,
-      );
-      target.set(selected.x, 2.0, selected.z);
-    } else {
-      const p = progress.current * (CAMERA_PATH.length - 1);
-      const index = Math.min(Math.floor(p), CAMERA_PATH.length - 2);
-      const local = p - index;
-      position.lerpVectors(CAMERA_PATH[index]![0], CAMERA_PATH[index + 1]![0], local);
-      target.lerpVectors(CAMERA_PATH[index]![1], CAMERA_PATH[index + 1]![1], local);
+    // suasana waktu mengikuti scroll
+    const p = progress.current * (BAB.length - 1);
+    const i = Math.min(Math.floor(p), BAB.length - 2);
+    const a = BAB[i]!;
+    const b = BAB[i + 1]!;
+    const u = p - i;
+    w.langit.set(a.langit).lerp(new THREE.Color(b.langit), u);
+    w.sinar.set(a.sinar).lerp(new THREE.Color(b.sinar), u);
+    scene.background = w.langit;
+    if (matahari.current) {
+      matahari.current.color.copy(w.sinar);
+      matahari.current.intensity = THREE.MathUtils.lerp(a.kuat, b.kuat, u);
     }
-    const smooth = 1 - Math.exp(-2.7 * delta);
-    camera.position.lerp(position, smooth);
-    look.lerp(target, smooth);
-    camera.lookAt(look);
+
+    if (kontrol.current) {
+      kontrol.current.update();
+      return;
+    }
+
+    let fov = THREE.MathUtils.lerp(a.fov, b.fov, u);
+    const ruang = AREA.find((x) => x.id === masuk);
+    if (t < INTRO - 1.5) {
+      w.pos.set(0, 19, 3);
+      w.aim.set(0, 0, -0.5);
+    } else if (ruang) {
+      w.pos.set(ruang.x, ruang.h * 0.95, ruang.z + ruang.d / 2 - 0.15);
+      w.aim.set(ruang.x, 0.2, ruang.z - ruang.d / 6);
+      fov = 60;
+    } else {
+      jalurPos.getPoint(progress.current, w.pos);
+      jalurAim.getPoint(progress.current, w.aim);
+    }
+    const k = 1 - Math.exp(-(t < INTRO ? 2.5 : 6.8) * dt);
+    camera.position.lerp(w.pos, k);
+    lihat.current.lerp(w.aim, k);
+    camera.lookAt(lihat.current);
+    const cam = camera as THREE.PerspectiveCamera;
+    const target = fov + (size.width < size.height ? 18 : 0);
+    if (Math.abs(cam.fov - target) > 0.05) {
+      cam.fov += (target - cam.fov) * k;
+      cam.updateProjectionMatrix();
+    }
   });
 
   return (
     <>
-      <color attach="background" args={["#cbd9df"]} />
-      <fog attach="fog" args={["#cbd9df", 34, 78]} />
-      <hemisphereLight args={["#fffaf0", "#827b6c", 1.75]} />
-      <ambientLight intensity={0.28} />
-      <directionalLight
-        position={[18, 28, 12]}
-        intensity={2.25}
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-camera-left={-30}
-        shadow-camera-right={30}
-        shadow-camera-top={30}
-        shadow-camera-bottom={-30}
-        shadow-bias={-0.00015}
-      />
-      <directionalLight position={[-15, 12, -10]} intensity={0.55} color="#e5e8f1" />
-      <StoneGround />
-      <DistantCity />
-
-      <group ref={buildingGroup}>
-        {AREA.map((area) => {
-          const isInside = inside && selected?.id === area.id;
-          if (area.id === "masjid") {
-            return isInside ? (
-              <MasjidDalam key={area.id} a={area} />
+      <hemisphereLight args={["#fff4dd", "#123d2c", 1]} />
+      <directionalLight ref={matahari} position={[6, 8, 4]} />
+      <mesh rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[60, 60]} />
+        <meshStandardMaterial color="#5c8a62" />
+      </mesh>
+      <lineSegments geometry={garis}>
+        <lineBasicMaterial color="#1b1b1b" />
+      </lineSegments>
+      <group ref={kota}>
+        {AREA.map((a, urut) => {
+          const dalam = masuk === a.id;
+          const isi =
+            a.id === "masjid" ? (
+              dalam ? (
+                <MasjidDalam a={a} />
+              ) : (
+                <MasjidLuar a={a} />
+              )
+            ) : dalam ? (
+              <Interior a={a} />
             ) : (
-              <MasjidLuar key={area.id} a={area} />
+              <Bangunan a={a} />
             );
-          }
-          return isInside ? (
-            <GenericInterior key={area.id} a={area} />
-          ) : (
-            <GenericBuilding key={area.id} a={area} />
+          return (
+            <Lipat key={a.id} a={a} urut={urut} waktu={waktu}>
+              {isi}
+            </Lipat>
           );
         })}
-        {PALMS.map(([x, , z]) => (
-          <Palm key={`${x}-${z}`} x={x} z={z} />
+      </group>
+      <group ref={kebun}>
+        {POHON.map(([x, z]) => (
+          <group key={`${x},${z}`} position={[x, 0, z]}>
+            <mesh position-y={0.35}>
+              <cylinderGeometry args={[0.1, 0.14, 0.7, 8]} />
+              <meshStandardMaterial color="#5a3b28" />
+            </mesh>
+            <mesh position-y={1.05}>
+              <icosahedronGeometry args={[0.55, 1]} />
+              <meshStandardMaterial color="#3f8a45" flatShading />
+            </mesh>
+          </group>
         ))}
       </group>
     </>
@@ -301,106 +411,118 @@ function Scene({
 }
 
 export default function Tur3D() {
-  const wrapper = useRef<HTMLDivElement>(null);
+  const wadah = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
-  const [selected, setSelected] = useState<Area | null>(null);
-  const [inside, setInside] = useState(false);
+  const waktu = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? INTRO : 0);
+  const [bab, setBab] = useState(0);
+  const [masuk, setMasuk] = useState<string | null>(null);
+  const [orbit, setOrbit] = useState(false);
+  const [intro, setIntro] = useState(true);
 
   useEffect(() => {
-    const updateProgress = () => {
-      if (!wrapper.current) return;
-      const rect = wrapper.current.getBoundingClientRect();
-      const denominator = Math.max(1, rect.height - window.innerHeight);
-      progress.current = Math.min(Math.max(-rect.top / denominator, 0), 1);
+    const cek = window.setInterval(() => setIntro(waktu.current < INTRO), 200);
+    const hitung = () => {
+      if (!wadah.current) return;
+      const r = wadah.current.getBoundingClientRect();
+      progress.current = Math.min(Math.max(-r.top / (r.height - window.innerHeight), 0), 1);
+      setBab(Math.round(progress.current * (BAB.length - 1)));
     };
-    const onScroll = () => updateProgress();
-    updateProgress();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const saatScroll = () => {
+      hitung();
+      setMasuk(null);
+    };
+    hitung();
+    window.addEventListener("scroll", saatScroll, { passive: true });
+    return () => {
+      window.clearInterval(cek);
+      window.removeEventListener("scroll", saatScroll);
+    };
   }, []);
 
-  const showArea = (area: Area) => {
-    setSelected(area);
-    setInside(false);
+  const keBab = (i: number) => {
+    const el = wadah.current;
+    if (!el) return;
+    const atas = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: atas + (i / (BAB.length - 1)) * (el.offsetHeight - window.innerHeight),
+      behavior: "smooth",
+    });
   };
+  const tombol = "rounded-full bg-white px-4 py-1.5 text-sm font-medium text-[#043927]";
 
   return (
-    <div ref={wrapper} className="relative h-[420vh] bg-[#d9d6ce]">
-      <div className="sticky top-0 h-screen overflow-hidden">
-        <Canvas
-          shadows
-          dpr={[1, 1.8]}
-          gl={{
-            antialias: true,
-            toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.12,
-          }}
-          camera={{ position: [0, 23, 29], fov: 42, near: 0.1, far: 160 }}
-        >
-          <Scene progress={progress} selected={selected} inside={inside} />
+    <div ref={wadah} className="relative bg-[#043927]">
+      <div className="sticky top-0 h-screen">
+        <Canvas camera={{ position: [0, 19, 3], fov: 50 }} dpr={[1, 1.75]}>
+          <Adegan progress={progress} waktu={waktu} masuk={masuk} orbit={orbit} />
         </Canvas>
-
-        <div className="absolute bottom-5 left-4 right-4 mx-auto max-w-3xl rounded-[1.35rem] border border-white/25 bg-[#183a31]/90 p-4 text-white shadow-2xl shadow-black/25 backdrop-blur-xl sm:bottom-7 sm:p-5">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#e0c17c] sm:text-xs">
-                Virtual Heritage Experience
-              </div>
-              <div className="mt-1 text-lg font-semibold tracking-wide sm:text-xl">
-                Kompleks Masjid Nabawi
-              </div>
-            </div>
-            <div className="hidden rounded-full border border-white/15 px-3 py-1 text-[10px] tracking-widest text-white/60 sm:block">
-              3D INTERACTIVE TOUR
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {AREA.map((area) => (
-              <button
-                key={area.id}
-                type="button"
-                aria-pressed={selected?.id === area.id}
-                onClick={() => showArea(area)}
-                className="rounded-full border border-[#d6bd79]/55 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/90 transition hover:border-[#e5cb8d] hover:bg-white/10 aria-pressed:border-[#e5cb8d] aria-pressed:bg-[#e5cb8d] aria-pressed:text-[#193b31] sm:text-sm"
-              >
-                {area.nama}
-              </button>
-            ))}
-          </div>
-
-          {selected && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setInside((value) => !value)}
-                className="rounded-full bg-[#f0e5ca] px-4 py-1.5 text-xs font-semibold text-[#193b31] transition hover:bg-white sm:text-sm"
-              >
-                {inside ? "Kembali ke eksterior" : "Masuk ke interior"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelected(null);
-                  setInside(false);
-                }}
-                className="rounded-full border border-white/25 px-4 py-1.5 text-xs text-white/80 transition hover:bg-white/10 sm:text-sm"
-              >
-                Lihat keseluruhan
-              </button>
-            </div>
-          )}
-
-          <p className="mt-3 text-xs leading-relaxed text-white/80 sm:text-sm">
-            {selected
-              ? selected.ket
-              : "Geser halaman untuk menikmati beberapa sudut kompleks, atau pilih area untuk melihatnya lebih dekat."}
-          </p>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/45">
-            Rekonstruksi visual konseptual berbasis elemen arsitektur yang terlihat; bukan model
-            ukur resmi atau replika presisi.
-          </p>
+        <div className="absolute right-4 top-24 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            className={tombol}
+            onClick={() => {
+              if (intro) waktu.current = INTRO;
+              else {
+                setMasuk(null);
+                setOrbit(false);
+                waktu.current = 0;
+              }
+              setIntro(!intro);
+            }}
+          >
+            {intro ? "Lewati" : "Putar ulang"}
+          </button>
+          <button
+            type="button"
+            className={tombol}
+            aria-pressed={orbit}
+            onClick={() => {
+              waktu.current = INTRO;
+              setMasuk(null);
+              setOrbit(!orbit);
+            }}
+          >
+            {orbit ? "Kembali ke tur" : "Putar bebas"}
+          </button>
         </div>
+        {!orbit && (
+          <nav aria-label="Bab tur" className="absolute right-4 top-1/2 flex flex-col gap-3">
+            {BAB.map((b, i) => (
+              <button
+                key={b.judul}
+                type="button"
+                aria-label={b.judul}
+                aria-current={bab === i}
+                onClick={() => keBab(i)}
+                className="h-3 w-3 rounded-full border border-white bg-white/20 aria-[current=true]:bg-[#c9a227]"
+              />
+            ))}
+          </nav>
+        )}
+      </div>
+      <div className={`pointer-events-none relative -mt-[100vh] ${orbit ? "invisible" : ""}`}>
+        {BAB.map((b, i) => (
+          <section
+            key={b.judul}
+            className={`flex h-screen items-end px-4 pb-24 ${i % 2 ? "justify-end pr-12" : "justify-start"}`}
+          >
+            <div
+              className={`pointer-events-auto max-w-sm rounded-2xl border border-white/20 bg-[#043927]/70 p-5 text-white backdrop-blur-md transition-opacity duration-700 ${intro ? "opacity-0" : "opacity-100"}`}
+            >
+              <h2 className="text-2xl font-bold">{b.judul}</h2>
+              <p className="mt-1 text-sm">{b.ket}</p>
+              {b.id && (
+                <button
+                  type="button"
+                  className={`mt-3 ${tombol}`}
+                  onClick={() => setMasuk(masuk === b.id ? null : b.id)}
+                >
+                  {masuk === b.id ? "Keluar" : "Masuk"}
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

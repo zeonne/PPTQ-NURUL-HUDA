@@ -350,13 +350,13 @@ export const facilities: Facility[] = [
     detail: "Voli • Panahan • Tenis meja • Bulu tangkis • Basket • Sepak bola",
     image: sportsImg,
   },
-  {
-    name: "Dapur & Ruang Makan",
-    description:
-      "Dapur pesantren yang mendukung penyediaan makanan santri secara teratur dan sesuai kebutuhan.",
-    detail: "Menu terjadwal • Dapur higienis • MBG • Disesuaikan dengan kondisi pesantren",
-    image: diningImg,
-  },
+  // {
+  //   name: "Dapur & Ruang Makan",
+  //   description:
+  //     "Dapur pesantren yang mendukung penyediaan makanan santri secara teratur dan sesuai kebutuhan.",
+  //   detail: "Menu terjadwal • Dapur higienis • MBG • Disesuaikan dengan kondisi pesantren",
+  //   image: diningImg,
+  // },
 ];
 
 export const teachers: Teacher[] = [
