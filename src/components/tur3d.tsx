@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { MasjidDalam, MasjidLuar } from "@/components/masjid";
+import JelajahMasjid from "@/components/jelajah-masjid";
 import { Efek } from "@/components/efek";
 import { AREA, type Area } from "@/lib/area";
 
@@ -496,6 +497,8 @@ export default function Tur3D() {
     };
   }, []);
 
+  const keluar = useCallback(() => setMasuk(null), []);
+
   const keBab = (i: number) => {
     const el = wadah.current;
     if (!el) return;
@@ -510,9 +513,15 @@ export default function Tur3D() {
   return (
     <div ref={wadah} className="relative bg-[#043927]">
       <div className="sticky top-0 h-screen">
-        <Canvas shadows camera={{ position: [0, 19, 3], fov: 50 }} dpr={[1, 1.75]}>
+        <Canvas
+          frameloop={masuk === "masjid" ? "never" : "always"}
+          shadows
+          camera={{ position: [0, 19, 3], fov: 50 }}
+          dpr={[1, 1.75]}
+        >
           <Adegan progress={progress} waktu={waktu} masuk={masuk} orbit={orbit} label={label} />
         </Canvas>
+        {masuk === "masjid" && <JelajahMasjid onKeluar={keluar} />}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {AREA.map((a) => (
             <div

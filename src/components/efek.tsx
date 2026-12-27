@@ -16,7 +16,10 @@ function buatNoise(dasar: number, ragam: number) {
     return s - Math.floor(s);
   };
   const halus = (x: number, y: number) => {
-    const i = Math.floor(x), j = Math.floor(y), u = x - i, w = y - j;
+    const i = Math.floor(x),
+      j = Math.floor(y),
+      u = x - i,
+      w = y - j;
     const atas = THREE.MathUtils.lerp(acak(i, j), acak(i + 1, j), u);
     const bawah = THREE.MathUtils.lerp(acak(i, j + 1), acak(i + 1, j + 1), u);
     return THREE.MathUtils.lerp(atas, bawah, w);
@@ -77,7 +80,11 @@ export function Efek({ masuk }: { masuk: string | null }) {
 
   // 07 Planar reflection: kolam di pelataran masjid
   const kolam = useMemo(() => {
-    const r = new Reflector(new THREE.PlaneGeometry(2.4, 1.6), { color: 0x7fa8b0, textureWidth: 512, textureHeight: 512 });
+    const r = new Reflector(new THREE.PlaneGeometry(2.4, 1.6), {
+      color: 0x7fa8b0,
+      textureWidth: 512,
+      textureHeight: 512,
+    });
     r.rotation.x = -Math.PI / 2;
     r.position.set(0, 0.09, -0.5);
     return r;
