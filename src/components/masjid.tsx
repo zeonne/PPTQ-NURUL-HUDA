@@ -89,7 +89,7 @@ function Payung({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 0, z]}>
       <S p={[0, 0.7, 0]} a={0.05} b={0.08} t={1.4} c={KREM} />
-      <mesh position-y={1.55} rotation-y={Math.PI / 4}>
+      <mesh position-y={1.55} rotation-y={Math.PI / 4} userData={{ tembus: true }}>
         <cylinderGeometry args={[0.85, 0.08, 0.35, 4, 1, true]} />
         <meshStandardMaterial color="#f4efe0" side={2} flatShading />
       </mesh>
@@ -168,11 +168,11 @@ export function MasjidDalam({ a }: { a: Area }) {
         }),
       )}
       {[-0.8, 0.4].map((z) => (
-        <group key={z} position={[0, 1.55, z]}>
+        <group key={z} position={[0, 2.05, z]}>
           <S p={[0, 0.45, 0]} a={0.01} b={0.01} t={0.5} c={EMAS} />
           <mesh rotation-x={Math.PI / 2}>
-            <torusGeometry args={[0.28, 0.03, 8, 24]} />
-            <meshStandardMaterial color={EMAS} emissive="#ffcc55" emissiveIntensity={0.8} />
+            <torusGeometry args={[0.15, 0.015, 8, 24]} />
+            <meshStandardMaterial color={EMAS} emissive="#ffcc55" emissiveIntensity={0.5} />
           </mesh>
           <pointLight intensity={1.5} distance={3} color="#ffdf99" />
         </group>

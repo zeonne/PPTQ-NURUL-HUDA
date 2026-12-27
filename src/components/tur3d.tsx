@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { MasjidDalam, MasjidLuar } from "@/components/masjid";
+import { Efek } from "@/components/efek";
 import { AREA, type Area } from "@/lib/area";
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -383,9 +384,9 @@ function Adegan({ progress, waktu, masuk, orbit, label }: Props) {
       w.pos.set(0, 19, 3);
       w.aim.set(0, 0, -0.5);
     } else if (ruang) {
-      w.pos.set(ruang.x, ruang.h * 0.95, ruang.z + ruang.d / 2 - 0.15);
-      w.aim.set(ruang.x, 0.2, ruang.z - ruang.d / 6);
-      fov = 60;
+      w.pos.set(ruang.x, ruang.h * 0.62, ruang.z + ruang.d / 2 - 0.1);
+      w.aim.set(ruang.x, 0.65, ruang.z - ruang.d / 2);
+      fov = 68;
     } else {
       jalurPos.getPoint(progress.current, w.pos);
       jalurAim.getPoint(progress.current, w.aim);
@@ -405,7 +406,19 @@ function Adegan({ progress, waktu, masuk, orbit, label }: Props) {
   return (
     <>
       <hemisphereLight args={["#fff4dd", "#123d2c", 1]} />
-      <directionalLight ref={matahari} position={[6, 8, 4]} />
+      <directionalLight
+        ref={matahari}
+        position={[7, 10, 6]}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={14}
+        shadow-camera-bottom={-14}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+      />
+      <Efek masuk={masuk} />
       <mesh rotation-x={-Math.PI / 2}>
         <planeGeometry args={[60, 60]} />
         <meshStandardMaterial color="#5c8a62" />
@@ -442,7 +455,7 @@ function Adegan({ progress, waktu, masuk, orbit, label }: Props) {
               <cylinderGeometry args={[0.1, 0.14, 0.7, 8]} />
               <meshStandardMaterial color="#5a3b28" />
             </mesh>
-            <mesh position-y={1.05}>
+            <mesh position-y={1.05} userData={{ tembus: true }}>
               <icosahedronGeometry args={[0.55, 1]} />
               <meshStandardMaterial color="#3f8a45" flatShading />
             </mesh>
@@ -497,7 +510,7 @@ export default function Tur3D() {
   return (
     <div ref={wadah} className="relative bg-[#043927]">
       <div className="sticky top-0 h-screen">
-        <Canvas camera={{ position: [0, 19, 3], fov: 50 }} dpr={[1, 1.75]}>
+        <Canvas shadows camera={{ position: [0, 19, 3], fov: 50 }} dpr={[1, 1.75]}>
           <Adegan progress={progress} waktu={waktu} masuk={masuk} orbit={orbit} label={label} />
         </Canvas>
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
