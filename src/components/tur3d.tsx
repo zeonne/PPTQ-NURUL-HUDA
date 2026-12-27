@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 import { MasjidDalam, MasjidLuar } from "@/components/masjid";
-import JelajahMasjid from "@/components/jelajah-masjid";
+import JelajahMasjid from "@/components/jelajah";
 import { Efek } from "@/components/efek";
 import { AREA, type Area } from "@/lib/area";
 

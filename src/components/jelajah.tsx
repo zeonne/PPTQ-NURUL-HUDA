@@ -110,15 +110,41 @@ function Ruang({ gerak, pilih }: { gerak: { current: Gerak }; pilih: (id: Id) =>
   return (
     <>
       <color attach="background" args={["#1a140d"]} />
-      <hemisphereLight args={["#fff6e3", "#5a4030", 0.9]} />
-      <directionalLight position={[8, 6, 2]} intensity={0.8} color="#ffe2b0" />
+      <hemisphereLight args={["#fffaf0", "#b09070", 2]} />
+      <directionalLight position={[8, 6, 2]} intensity={1.4} color="#ffe2b0" />
       <mesh rotation-x={-Math.PI / 2} onClick={jalan} receiveShadow>
         <planeGeometry args={[10, 12]} />
-        <meshStandardMaterial color="#7d2a2a" roughness={1} />
+        <meshStandardMaterial color="#a53a3a" roughness={1} />
       </mesh>
       {[-4, -2.6, -1.2, 0.2, 1.6, 3, 4.4].map((z) => (
         <B key={z} p={[0, 0.005, z]} u={[9.6, 0.01, 0.1]} c="#d9b45a" />
       ))}
+      {/* motif karpet */}
+      {[-3.3, -1.9, -0.5, 0.9, 2.3, 3.7].flatMap((z) =>
+        Array.from({ length: 9 }, (_, i) => (
+          <mesh
+            key={`${z}${i}`}
+            position={[-4 + i, 0.012, z]}
+            rotation={[-Math.PI / 2, 0, Math.PI / 4]}
+          >
+            <ringGeometry args={[0.14, 0.2, 4]} />
+            <meshStandardMaterial color="#d9b45a" />
+          </mesh>
+        )),
+      )}
+      {/* jam dinding */}
+      <group position={[-2.4, 3.4, -5.86]}>
+        <mesh>
+          <circleGeometry args={[0.45, 32]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        <mesh>
+          <torusGeometry args={[0.46, 0.05, 10, 32]} />
+          <meshStandardMaterial color="#6b4530" />
+        </mesh>
+        <B p={[0, 0.13, 0.03]} u={[0.04, 0.3, 0.02]} c="#222222" />
+        <B p={[0.09, 0, 0.03]} u={[0.22, 0.05, 0.02]} c="#222222" />
+      </group>
       <B p={[0, 2.5, -6]} u={[10, 5, 0.2]} c="#e9dfc6" />
       <B p={[0, 2.5, 6]} u={[10, 5, 0.2]} c="#e9dfc6" />
       <B p={[0, 1.5, 5.88]} u={[1.8, 3, 0.05]} c="#5a3b28" />
@@ -181,7 +207,14 @@ function Ruang({ gerak, pilih }: { gerak: { current: Gerak }; pilih: (id: Id) =>
             c="#6b4530"
           />
         ))}
-        <B p={[2.2, 1.9, -5.6]} u={[1, 1.3, 0.12]} c="#5a3b28" />
+        <B p={[2.2, 1.9, -5.6]} u={[1, 1.3, 0.12]} c="#8a5a36" />
+        {/* ukiran mimbar */}
+        {[1.55, 1.9, 2.25].map((y) => (
+          <mesh key={y} position={[2.2, y, -5.53]}>
+            <torusGeometry args={[0.13, 0.025, 8, 8]} />
+            <meshStandardMaterial color="#e0b84a" />
+          </mesh>
+        ))}
       </Titik>
 
       <Titik id="mushaf" p={[-4.4, 2, -4.4]} pilih={pilih}>
