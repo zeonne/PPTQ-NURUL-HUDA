@@ -15,6 +15,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { Toaster } from "@/components/ui/sonner";
+import { useRouterState } from "@tanstack/react-router";
 
 function NotFoundComponent() {
   return (
@@ -126,8 +127,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         name: "twitter:description",
-        content:
-          "Pondok Pesantren Tahfidzul Qur'an Nurul Huda Magetan.",
+        content: "Pondok Pesantren Tahfidzul Qur'an Nurul Huda Magetan.",
       },
       {
         name: "twitter:image",
@@ -137,7 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#043927" },
     ],
     links: [
-      { rel: "canonical", href: "https://www.nurulhudamagetan.id/",},
+      { rel: "canonical", href: "https://www.nurulhudamagetan.id/" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -178,8 +178,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@id": "https://www.nurulhudamagetan.id/#website",
               url: "https://www.nurulhudamagetan.id/",
               name: "PPTQ Nurul Huda Magetan",
-              description:
-                "Website resmi Pondok Pesantren Tahfizhul Qur'an Nurul Huda Magetan.",
+              description: "Website resmi Pondok Pesantren Tahfizhul Qur'an Nurul Huda Magetan.",
               inLanguage: "id-ID",
               publisher: {
                 "@id": "https://www.nurulhudamagetan.id/#school",
@@ -211,6 +210,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
   const { queryClient } = Route.useRouteContext();
 
   return (
@@ -226,7 +226,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </main>
-      <Footer />
+      {path !== "/tur" && <Footer />}
       <WhatsAppFloat />
       <Toaster />
     </QueryClientProvider>
