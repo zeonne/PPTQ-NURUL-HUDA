@@ -419,7 +419,7 @@ function Adegan({ progress, waktu, masuk, orbit, label }: Props) {
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
       />
-      <Efek masuk={masuk} />
+      <Efek masuk={masuk} waktu={waktu} />
       <mesh rotation-x={-Math.PI / 2}>
         <planeGeometry args={[60, 60]} />
         <meshStandardMaterial color="#5c8a62" />
